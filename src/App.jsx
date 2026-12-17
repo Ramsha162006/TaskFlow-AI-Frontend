@@ -13,6 +13,8 @@ function App() {
   const[notemssg,setnoteMssg] = useState('');
   const [question, setQuestion] = useState('');
   const [aiAnswer, setAiAnswer] = useState('');
+  const [notes, setNotes] = useState([]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
@@ -53,8 +55,24 @@ function App() {
       const data = await res.json();
       if(res.ok) setTasks(data);
   };
+  const fetchNotes = async() =>{
+    const res = await fetch('http://localhost:4000/notes',{
+      headers:{Authorization : `Bearer ${token}`},
+    });
+    const data = await res.json();
+    if(res.ok) setNotes(data);
+  };
+  const deleteNote = async (id) => {
+  const res = await fetch(`http://localhost:4000/notes/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.ok) fetchNotes();
+};
   useEffect(() =>{
-    if(token) fetchTasks();
+    if(token) {fetchTasks();
+    fetchNotes();
+    }
   },[token]);
   const addTask = async(e) =>{
       e.preventDefault();
@@ -81,6 +99,19 @@ function App() {
       fetchTasks();
     }
   };
+  const toggleTask = async(task) =>{
+    const res = await fetch(`http://localhost:4000/tasks/${task.id}`,{
+      method:'PATCH',
+      headers:{
+        'Content-Type': 'application/json',
+        'Authorization':`Bearer ${token}`,
+      },
+      body:JSON.stringify({completed : !task.completed}),
+    });
+    if(res.ok){
+        fetchTasks();
+    }
+  };
   const saveNote = async(e) =>{
     e.preventDefault();
     if(!noteTitle.trim() || !noteContent.trim()) return;
@@ -96,6 +127,7 @@ function App() {
       setnoteContent('');
       setnoteTitle('');
       setnoteMssg("Notes saved to PostgreSQL");
+      fetchNotes();
     }
 
   };
@@ -134,8 +166,16 @@ function App() {
           {tasks.map((task)=>(
             <li key = {task.id}
             style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span>{task.title}</span>
-              <button onClick = {()=> deleteTask(task.id)}>delete</button></li>
+               <label style={{ display: 'flex', gap: '8px', alignItems: 'center', cursor: 'pointer' }}>
+                <input
+                type = "checkbox"
+                checked = {task.completed}
+                onChange={() => toggleTask(task)}/>
+                <span style = {{textDecoration:task.completed?'line-through':'none'}}>{task.title}</span>
+               </label>
+               <button onClick = {()=>deleteTask(task.id)}>Delete</button>
+        
+              </li>
           ))}
         </ul>
         <hr style={{ margin: '24px 0' }} />
@@ -157,6 +197,14 @@ function App() {
           
         </form>
         {notemssg && <p style = {{color:'green'}}>{notemssg}</p>}
+        <ul style={{ listStyle: 'none', padding: 0, marginTop: '12px' }}>
+          {notes.map((note) => (
+    <li key={note.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+      <span><strong>{note.title}:</strong> {note.content.slice(0, 40)}...</span>
+      <button onClick={() => deleteNote(note.id)}>❌</button>
+    </li>
+  ))}
+        </ul>
         <hr style={{ margin: '24px 0' }} />
         <h3>Ask AI From Your Notes (RAG)</h3>
         <form onSubmit = {askAi} style = {{display:'flex',gap:'8px'}}>
