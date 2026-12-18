@@ -1,5 +1,7 @@
 import {useState,useEffect} from 'react';
 function App() {
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+
   const[isLogin,setIsLogin] = useState(true);
   const [name, setName] = useState('');
   const[email,setEmail] = useState('');
@@ -19,8 +21,8 @@ function App() {
     e.preventDefault();
     setMessage('');
     const url = isLogin?
-    'http://localhost:4000/login':
-    'http://localhost:4000/signup';
+    `${API_URL}/login`:
+    `${API_URL}/signup`;
     const payload = isLogin?
     {email,password}:
     {name,email,password};
@@ -49,21 +51,21 @@ function App() {
     
   };
   const fetchTasks = async() =>{
-      const res = await fetch('http://localhost:4000/tasks',{
+      const res = await fetch(`${API_URL}/tasks`,{
         headers:{Authorization : `Bearer ${token}`},
       });
       const data = await res.json();
       if(res.ok) setTasks(data);
   };
   const fetchNotes = async() =>{
-    const res = await fetch('http://localhost:4000/notes',{
+    const res = await fetch(`${API_URL}/notes`,{
       headers:{Authorization : `Bearer ${token}`},
     });
     const data = await res.json();
     if(res.ok) setNotes(data);
   };
   const deleteNote = async (id) => {
-  const res = await fetch(`http://localhost:4000/notes/${id}`, {
+  const res = await fetch(`${API_URL}/notes/${id}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -77,7 +79,7 @@ function App() {
   const addTask = async(e) =>{
       e.preventDefault();
       if(!newTask.trim()) return;
-      const res = await fetch('http://localhost:4000/tasks',{
+      const res = await fetch(`${API_URL}/tasks`,{
         method:'POST',
         headers:{
           'Content-Type':'application/json',
@@ -91,7 +93,7 @@ function App() {
       }
   };
     const deleteTask = async (id) => {
-    const res = await fetch(`http://localhost:4000/tasks/${id}`, {
+    const res = await fetch(`${API_URL}/tasks/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -100,7 +102,7 @@ function App() {
     }
   };
   const toggleTask = async(task) =>{
-    const res = await fetch(`http://localhost:4000/tasks/${task.id}`,{
+    const res = await fetch(`${API_URL}/tasks/${task.id}`,{
       method:'PATCH',
       headers:{
         'Content-Type': 'application/json',
@@ -115,7 +117,7 @@ function App() {
   const saveNote = async(e) =>{
     e.preventDefault();
     if(!noteTitle.trim() || !noteContent.trim()) return;
-    const res = await fetch('http://localhost:4000/notes',{
+    const res = await fetch(`${API_URL}/notes`,{
       method:'POST',
       headers:{
         'Content-Type':'application/json',
@@ -135,7 +137,7 @@ function App() {
     e.preventDefault();
     if(!question.trim()) return;
     setAiAnswer("Thinking...");
-    const res = await fetch('http://localhost:4000/ask',{
+    const res = await fetch(`${API_URL}/ask`,{
       method:'POST',
       headers:{
       'Content-Type':'application/json',
